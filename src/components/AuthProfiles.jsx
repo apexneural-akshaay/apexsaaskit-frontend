@@ -1,4 +1,5 @@
 import React from "react";
+import AuthImg from "../assets/Authimg.png";
 
 export default function AuthProfiles() {
   return (
@@ -6,9 +7,12 @@ export default function AuthProfiles() {
       <div className="max-w-[1440px] w-full px-2 sm:px-6"> {/* Reduced horizontal padding by 50% */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
-            <div className="w-full h-96 bg-gray-100 dark:bg-[#222] rounded-lg flex items-center justify-center">
-              {/* Placeholder for Auth UI screenshot */}
-              <p className="text-gray-400">Auth UI Preview</p>
+            <div className="w-full h-96 bg-gray-100 dark:bg-[#222] rounded-lg overflow-hidden">
+              <img 
+                src={AuthImg} 
+                alt="Auth & User Profiles Preview" 
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
           <div>

@@ -1,4 +1,5 @@
 import React from "react";
+import EmailImg from "../assets/emailimg.png";
 
 export default function Emails() {
   return (
@@ -55,9 +56,12 @@ export default function Emails() {
 
           </div>
           <div>
-            <div className="w-full h-96 bg-gray-100 dark:bg-[#222] rounded-lg flex items-center justify-center">
-              {/* Placeholder for Email preview */}
-              <p className="text-gray-400">Email Template Preview</p>
+            <div className="w-full h-96 bg-gray-100 dark:bg-[#222] rounded-lg overflow-hidden">
+              <img 
+                src={EmailImg} 
+                alt="Email Templates Preview" 
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
         </div>

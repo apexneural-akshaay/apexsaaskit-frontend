@@ -1,4 +1,5 @@
 import React from "react";
+import WpImg from "../assets/wpimg.png";
 
 export default function WordPressCMS() {
   return (
@@ -7,8 +8,12 @@ export default function WordPressCMS() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 
           <div>
-            <div className="w-full h-96 bg-gray-100 dark:bg-[#222] rounded-lg flex items-center justify-center">
-              <p className="text-gray-400">CMS Preview</p>
+            <div className="w-full h-96 bg-gray-100 dark:bg-[#222] rounded-lg overflow-hidden">
+              <img 
+                src={WpImg} 
+                alt="WordPress CMS Preview" 
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
 

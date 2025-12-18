@@ -1,6 +1,203 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { useAuth } from '../contexts/AuthContext';
+import API_BASE_URL from '../config/api';
 
 export default function Pricing() {
+  const [loading, setLoading] = useState(false);
+  const [userPayments, setUserPayments] = useState([]);
+  const [loadingPayments, setLoadingPayments] = useState(true);
+  const [planConfig, setPlanConfig] = useState({
+    starter: { price: 99, file: 'ID.pdf' },
+    pro: { price: 199, file: 'AKSHAAY.pdf' }
+  });
+  const { isAuthenticated, user } = useAuth();
+
+  // Fetch plan configuration on mount
+  useEffect(() => {
+    const fetchPlanConfig = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/plans/config`);
+        if (response.ok) {
+          const data = await response.json();
+          setPlanConfig({
+            starter: data.starter_plan,
+            pro: data.pro_plan
+          });
+        }
+      } catch (error) {
+        console.error('Failed to fetch plan config:', error);
+      }
+    };
+    fetchPlanConfig();
+  }, []);
+
+  // Fetch user payments on mount and when user changes
+  useEffect(() => {
+    const fetchPayments = async () => {
+      if (!isAuthenticated || !user?.user_id) {
+        setLoadingPayments(false);
+        setUserPayments([]);
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/payments/user/${user.user_id}`);
+        if (response.ok) {
+          const data = await response.json();
+          const payments = data.payments || [];
+          setUserPayments(payments);
+          console.log(`📊 Loaded ${payments.length} payments for user`);
+        }
+      } catch (error) {
+        console.error('Failed to fetch payments:', error);
+      } finally {
+        setLoadingPayments(false);
+      }
+    };
+
+    fetchPayments();
+  }, [isAuthenticated, user?.user_id]);
+
+  // Check if user has paid Pro plan - handle both lowercase and uppercase status
+  const hasProPlan = userPayments.some(p => {
+    const amountMatch = Math.abs(p.amount - planConfig.pro.price) < 0.01;
+    const statusMatch = p.status && p.status.toLowerCase() === 'completed';
+    return amountMatch && statusMatch;
+  });
+  
+  // Check if user has paid Starter plan - handle both lowercase and uppercase status
+  const hasStarterPlan = userPayments.some(p => {
+    const amountMatch = Math.abs(p.amount - planConfig.starter.price) < 0.01;
+    const statusMatch = p.status && p.status.toLowerCase() === 'completed';
+    return amountMatch && statusMatch;
+  });
+  
+  // Debug logging
+  useEffect(() => {
+    if (userPayments.length > 0) {
+      console.log('💰 User payments:', userPayments);
+      console.log('✅ Has Pro Plan:', hasProPlan);
+      console.log('✅ Has Starter Plan:', hasStarterPlan);
+    }
+  }, [userPayments, hasProPlan, hasStarterPlan]);
+
+  const handleGetPro = async () => {
+    // Redirect to login if not authenticated
+    if (!isAuthenticated) {
+      window.location.href = '/?view=auth&auth=login';
+      return;
+    }
+
+    // If user already has Pro plan, redirect to profile
+    if (hasProPlan) {
+      alert('You already have the Pro plan! Redirecting to your profile...');
+      window.location.href = '/?view=profile';
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/payments/create-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: planConfig.pro.price,
+          currency: 'USD',
+          description: 'Pro Plan - Lifetime Access',
+          return_url: `${window.location.origin}/payment/success`,
+          cancel_url: `${window.location.origin}/payment/cancel`,
+          user_id: user?.user_id || null,
+          user_email: user?.email || null
+        })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        const errorMessage = error.detail || 'Failed to create payment';
+        alert(errorMessage);
+        // If validation error, redirect to profile
+        if (response.status === 400) {
+          window.location.href = '/?view=profile';
+        }
+        setLoading(false);
+        return;
+      }
+
+      const order = await response.json();
+      
+      if (order.approval_url) {
+        // Redirect to PayPal approval page
+        window.location.href = order.approval_url;
+      } else {
+        throw new Error('No approval URL received');
+      }
+    } catch (error) {
+      alert(error.message);
+      setLoading(false);
+    }
+  };
+
+  const handleGetStarter = async () => {
+    // Redirect to login if not authenticated
+    if (!isAuthenticated) {
+      window.location.href = '/?view=auth&auth=login';
+      return;
+    }
+
+    // If user already has Pro plan, they can't buy Starter
+    if (hasProPlan) {
+      alert('You already have the Pro plan! Redirecting to your profile...');
+      window.location.href = '/?view=profile';
+      return;
+    }
+
+    // If user already has Starter plan, show message and redirect
+    if (hasStarterPlan) {
+      alert('You already purchased the Starter plan. You can upgrade to Pro plan. Redirecting to your profile...');
+      window.location.href = '/?view=profile';
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/payments/create-order`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: planConfig.starter.price,
+          currency: 'USD',
+          description: 'Starter Plan - Lifetime Access',
+          return_url: `${window.location.origin}/payment/success`,
+          cancel_url: `${window.location.origin}/payment/cancel`,
+          user_id: user?.user_id || null,
+          user_email: user?.email || null
+        })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        const errorMessage = error.detail || 'Failed to create payment';
+        alert(errorMessage);
+        // If validation error, redirect to profile
+        if (response.status === 400) {
+          window.location.href = '/?view=profile';
+        }
+        setLoading(false);
+        return;
+      }
+
+      const order = await response.json();
+      
+      if (order.approval_url) {
+        window.location.href = order.approval_url;
+      } else {
+        throw new Error('No approval URL received');
+      }
+    } catch (error) {
+      alert(error.message);
+      setLoading(false);
+    }
+  };
   return (
     <section className="flex justify-center items-center w-full bg-white dark:bg-black1 py-12">
       <div className="max-w-[1440px] w-full px-4 sm:px-12">
@@ -21,11 +218,15 @@ export default function Pricing() {
               <p className="text-[#7B7E83] dark:text-[#808389] text-base">Perfect for getting started</p>
             </div>
             <div className="mb-6">
-              <span className="text-5xl font-bold text-black1 dark:text-white">$99</span>
+              <span className="text-5xl font-bold text-black1 dark:text-white">${planConfig.starter.price}</span>
               <span className="text-[#7B7E83] dark:text-[#808389] text-lg ml-2">one-time</span>
             </div>
-            <button className="w-full font-semibold text-sm rounded-xl hover:scale-105 active:scale-95 transition-all duration-200 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white px-6 py-4 mb-8 shadow-md hover:shadow-lg">
-              Get Started
+            <button 
+              onClick={handleGetStarter}
+              disabled={loading || hasStarterPlan || hasProPlan}
+              className="w-full font-semibold text-sm rounded-xl hover:scale-105 active:scale-95 transition-all duration-200 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white px-6 py-4 mb-8 shadow-md hover:shadow-lg disabled:opacity-50"
+            >
+              {loading ? 'Processing...' : hasStarterPlan ? 'Already Purchased' : hasProPlan ? 'Upgrade to Pro' : 'Get Started'}
             </button>
             <ul className="space-y-3">
               <li className="flex items-start gap-2 text-base font-medium text-black1 dark:text-white">
@@ -61,11 +262,15 @@ export default function Pricing() {
               <p className="text-[#7B7E83] dark:text-[#808389] text-base">Everything you need to launch</p>
             </div>
             <div className="mb-6">
-              <span className="text-5xl font-bold text-black1 dark:text-white">$199</span>
+              <span className="text-5xl font-bold text-black1 dark:text-white">${planConfig.pro.price}</span>
               <span className="text-[#7B7E83] dark:text-[#808389] text-lg ml-2">one-time</span>
             </div>
-            <button className="w-full font-semibold text-sm rounded-xl hover:scale-105 active:scale-95 transition-all duration-200 bg-gradient-to-r from-primary to-primary-hover hover:shadow-glow text-white px-6 py-4 mb-8 shadow-lg">
-              Get Pro
+            <button 
+              onClick={handleGetPro}
+              disabled={loading || hasProPlan}
+              className="w-full font-semibold text-sm rounded-xl hover:scale-105 active:scale-95 transition-all duration-200 bg-gradient-to-r from-primary to-primary-hover hover:shadow-glow text-white px-6 py-4 mb-8 shadow-lg disabled:opacity-50"
+            >
+              {loading ? 'Processing...' : hasProPlan ? 'Already Purchased' : 'Get Pro'}
             </button>
             <ul className="space-y-3">
               <li className="flex items-start gap-2 text-base font-medium text-black1 dark:text-white">

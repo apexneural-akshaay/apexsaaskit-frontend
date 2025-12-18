@@ -1,60 +1,103 @@
 import React, { useContext } from "react";
 import { ThemeContext } from "../contexts/ThemeContext";
+import { useAuth } from "../contexts/AuthContext";
 
-export default function Header() {
+export default function Header({ onShowAuth, onShowProfile, onNavToSection }) {
   const { theme, toggleTheme } = useContext(ThemeContext);
+  const { user, logout, isAuthenticated } = useAuth();
+
+  // Handle navigation to sections
+  const handleNavClick = (e, sectionId) => {
+    e.preventDefault();
+    if (onNavToSection) {
+      onNavToSection(sectionId);
+    } else {
+      // Fallback: navigate to landing page with hash
+      window.location.href = `/${sectionId}`;
+    }
+  };
 
   return (
     <header className="flex justify-center items-center w-full fixed top-0 z-50 bg-white/80 dark:bg-black1/80 backdrop-blur-md border-b border-borderlight dark:border-borderdark shadow-soft transition-all">
       <div className="max-w-[1440px] w-full flex justify-between items-center gap-4 px-4 sm:px-12 py-4">
 
-        {/* Logo - Removed green box */}
+        {/* LEFT ─ LOGO */}
         <a href="/" className="flex items-center gap-1">
           <div className="flex gap-1 items-center">
             <p className="text-black1 dark:text-white text-[20px] leading-[20px] font-semibold">
-            🚀ApexSaaSKit
+              🚀ApexSaaSKit
             </p>
-            {/* <p className="text-white dark:text-black1 bg-black dark:bg-white font-semibold px-2 rounded-[3px] pb-[3px] pt-[2px] text-[20px] leading-[20px]">
-              Fast
-            </p> */}
           </div>
         </a>
 
-        {/* NAV LINKS */}
+        {/* CENTER ─ NAV LINKS */}
         <div className="hidden lg:block">
           <div className="flex flex-col lg:flex-row lg:items-center gap-x-8 gap-y-6">
-
-            {/* Demo → AboutMe */}
             <a
               href="#aboutme"
+              onClick={(e) => handleNavClick(e, '#aboutme')}
               className="text-black1 dark:text-white cursor-pointer hover:text-primary dark:hover:text-primary text-center flex items-center font-semibold text-lg"
             >
               🎥Demo
             </a>
 
-            {/* Pricing → Pricing */}
             <a
               href="#pricing"
+              onClick={(e) => handleNavClick(e, '#pricing')}
               className="text-black1 dark:text-white cursor-pointer hover:text-primary dark:hover:text-primary text-center flex items-center font-semibold text-lg"
             >
               💰Pricing
             </a>
 
-            {/* Feedback → FAQ */}
             <a
               href="#faq"
+              onClick={(e) => handleNavClick(e, '#faq')}
               className="text-black1 dark:text-white cursor-pointer hover:text-primary dark:hover:text-primary text-center flex items-center font-semibold text-lg"
             >
               📧Feedback
             </a>
-
           </div>
         </div>
 
-        {/* BUTTONS */}
-        <div className="hidden lg:flex gap-8 items-center">
+        {/* RIGHT ─ AUTH (LEFT) + THEME (RIGHT) */}
+        <div className="hidden lg:flex gap-4 items-center">
 
-          {/* Theme Toggle */}
+          {/* AUTH BUTTONS ─ LEFT SIDE */}
+          {isAuthenticated ? (
+            <div className="flex items-center gap-4">
+              <button
+                onClick={onShowProfile}
+                className="font-semibold text-sm rounded-lg bg-blue-500 text-white px-4 py-2 hover:bg-blue-600 transition-all"
+              >
+                Profile
+              </button>
+
+              <button
+                onClick={logout}
+                className="font-semibold text-sm rounded-lg bg-red-500 text-white px-4 py-2 hover:bg-red-600 transition-all"
+              >
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <>
+              <button
+                onClick={() => onShowAuth && onShowAuth("login")}
+                className="font-semibold text-sm rounded-lg bg-white text-gray-800 border border-gray-300 px-4 py-2 hover:bg-gray-50 transition-all"
+              >
+                Sign In
+              </button>
+
+              <button
+                onClick={() => onShowAuth && onShowAuth("signup")}
+                className="font-semibold text-sm rounded-lg bg-blue-500 text-white px-4 py-2 hover:bg-blue-600 transition-all"
+              >
+                Sign Up
+              </button>
+            </>
+          )}
+
+          {/* THEME TOGGLE ─ EXTREME RIGHT (UNCHANGED CODE) */}
           <button
             onClick={toggleTheme}
             className="relative w-16 h-8 rounded-full bg-gray-200 dark:bg-gray-700 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
@@ -87,35 +130,6 @@ export default function Header() {
               )}
             </span>
           </button>
-
-          {/* Get MicroSaaSFast → Scroll to Pricing */}
-          <a
-            href="#pricing"
-            className="font-semibold whitespace-nowrap text-sm rounded-lg hover:scale-105 active:scale-95 transition-all duration-200 bg-primary hover:bg-primary-hover text-white px-6 py-3 shadow-md hover:shadow-glow"
-          >
-            <span className="flex items-center justify-center gap-2">
-              <span>Get ApexSaaSKit</span>
-              <svg
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 16 16"
-                className="transition-transform group-hover:translate-x-1"
-              >
-                <path
-                  d="M9.62 3.95361L13.6667 8.00028L9.62 12.0469"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M2.33301 8.00049H13.6663"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-          </a>
         </div>
       </div>
     </header>

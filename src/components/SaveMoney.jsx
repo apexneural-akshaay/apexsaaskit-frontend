@@ -116,7 +116,7 @@ export default function SaveMoney() {
             </div>
 
             <div className="bg-green-600 text-white text-center py-4 text-lg font-semibold rounded-b-[20px]">
-              One time $247 payment
+              One time $199 payment
             </div>
           </div>
 

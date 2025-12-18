@@ -1,4 +1,5 @@
 import React from "react";
+import DbImg from "../assets/dbimg.png";
 
 export default function Database() {
   return (
@@ -59,9 +60,12 @@ export default function Database() {
           </div>
 
           <div>
-            <div className="w-full h-96 bg-gray-100 dark:bg-[#222] rounded-lg flex items-center justify-center">
-              {/* Placeholder for Database schema */}
-              <p className="text-gray-400">Database Schema Preview</p>
+            <div className="w-full h-96 bg-gray-100 dark:bg-[#222] rounded-lg overflow-hidden">
+              <img 
+                src={DbImg} 
+                alt="Database ORM Preview" 
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
         </div>

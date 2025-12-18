@@ -1,4 +1,5 @@
 import React from "react";
+import PaymentImg from "../assets/paymentimg.png";
 
 export default function Payments() {
   return (
@@ -6,9 +7,12 @@ export default function Payments() {
       <div className="max-w-[1440px] w-full px-2 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
-            <div className="w-full h-96 bg-gray-100 dark:bg-[#222] rounded-lg flex items-center justify-center">
-              {/* Placeholder for Payments UI */}
-              <p className="text-gray-400">Payment Integration Preview</p>
+            <div className="w-full h-96 bg-gray-100 dark:bg-[#222] rounded-lg overflow-hidden">
+              <img 
+                src={PaymentImg} 
+                alt="PayPal Payments Preview" 
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
 
